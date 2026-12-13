@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Таблицы истинности</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-border: #22c55e;
+      --ok-text: #15803d;
+      --err-bg: #fee2e2;
+      --err-border: #ef4444;
+      --err-text: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      color: var(--text);
+      margin: 0;
+      padding: 20px 14px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      width: 100%;
+      max-width: 780px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #1e1b4b;
+    }
+    h2 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 20px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .student-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 520px) {
+      .student-grid { grid-template-columns: 1fr; }
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row:last-child { border-bottom: none; }
+    .row-title { font-weight: 500; font-size: 0.98rem; }
+    .radio-group { display: flex; gap: 8px; }
+    .radio-group label {
+      cursor: pointer;
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      user-select: none;
+    }
+    .radio-group input { display: none; }
+    .radio-group label:has(input:checked) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 1rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      min-width: 48px;
+    }
+    th { background: #f1f5f9; font-weight: 600; color: #1e293b; }
+    th.step-col { background: #f8fafc; font-size: 0.88rem; color: #475569; }
+    td.cell-btn {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.15rem;
+      user-select: none;
+      background: #ffffff;
+    }
+    td.correct { background: var(--ok-bg) !important; border-color: var(--ok-border); color: var(--ok-text); }
+    td.wrong { background: var(--err-bg) !important; border-color: var(--err-border); color: var(--err-text); }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .badge-code {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .result-box {
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      margin-top: 16px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+    .grade-pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-left: 6px;
+    }
+    .grade-5 { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .grade-4 { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .grade-3 { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+    .grade-2 { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- ЭКРАН 1: НАСТРОЙКИ -->
+  <div id="setup-screen" class="card">
+    <h1>Тренажёр: Таблицы истинности</h1>
+    <p class="subtitle">
+      Заполняйте клетки таблицы нажатием (<b>пусто → 0 → 1</b>). Оценка от <b>2</b> до <b>5</b> зависит от числа ошибок при проверках.
+    </p>
+
+    <div class="student-grid">
+      <div class="input-group">
+        <label for="student-name">Фамилия, имя (по желанию)</label>
+        <input type="text" id="student-name" placeholder="Например: Иванов Иван">
+      </div>
+      <div class="input-group">
+        <label for="student-class">Класс (по желанию)</label>
+        <input type="text" id="student-class" placeholder="Например: 8А">
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="row-title">Заданий в варианте:</span>
+      <div class="radio-group" id="task-count-group">
+        <label><input type="radio" name="tcount" value="1"><span>1</span></label>
+        <label><input type="radio" name="tcount" value="2"><span>2</span></label>
+        <label><input type="radio" name="tcount" value="3" checked><span>3</span></label>
+        <label><input type="radio" name="tcount" value="4"><span>4</span></label>
+      </div>
+    </div>
+
+    <div id="vars-config"></div>
+
+    <button class="btn" id="btn-start">Начать решение</button>
+  </div>
+
+  <!-- ЭКРАН 2: ТРЕНАЖЁР -->
+  <div id="work-screen" class="hidden">
+    <div class="card status-bar">
+      <div>Вариант: <span class="badge-code" id="variant-code"></span></div>
+      <div id="student-badge"></div>
+      <div>Время: <strong id="timer-display">00:00</strong></div>
+    </div>
+
+    <div id="tasks-container"></div>
+
+    <div class="card">
+      <button class="btn" id="btn-check">Проверить ответы</button>
+      <button class="btn btn-secondary" id="btn-reset">Новый вариант / Настройки</button>
+      <div id="summary-box" class="result-box hidden"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  const defaultVars = new Array(2, 2, 3, 3);
+  let currentTasks = new Array();
+  let timerInterval = null;
+  let secondsElapsed = 0;
+  let totalErrorsMade = 0;
+
+  function renderVarsConfig() {
+    const count = Number(document.querySelector('input[name="tcount"]:checked').value);
+    const container = document.getElementById("vars-config");
+    container.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const def = defaultVars[i];
+      const div = document.createElement("div");
+      div.className = "row";
+
+      const title = document.createElement("span");
+      title.className = "row-title";
+      title.textContent = "Задание №" + (i + 1) + ":";
+
+      const group = document.createElement("div");
+      group.className = "radio-group";
+
+      [2, 3].forEach(val => {
+        const lbl = document.createElement("label");
+        const inp = document.createElement("input");
+        inp.type = "radio";
+        inp.name = "vtask_" + i;
+        inp.value = String(val);
+        if (def === val) inp.checked = true;
+
+        const sp = document.createElement("span");
+        sp.textContent = val + " переменные";
+
+        lbl.appendChild(inp);
+        lbl.appendChild(sp);
+        group.appendChild(lbl);
+      });
+
+      div.appendChild(title);
+      div.appendChild(group);
+      container.appendChild(div);
+    }
+  }
+
+  document.getElementById("task-count-group").addEventListener("change", renderVarsConfig);
+  renderVarsConfig();
+
+  function randChoice(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function evalOp(a, b, op) {
+    return op === "∧" ? (a & b) : (a | b);
+  }
+
+  function buildTask2Vars() {
+    const vars = new Array("A", "B");
+    const ops = new Array("∧", "∨");
+    while (true) {
+      const shOps = shuffle(ops);
+      const op1 = shOps[0];
+      const op2 = shOps[1];
+      const pattern = Math.random() < 0.5 ? 1 : 2;
+      let expr = "";
+      const steps = new Array();
+
+      if (pattern === 1) {
+        const l1 = randChoice(new Array("¬A", "A"));
+        const l2 = randChoice(new Array("¬B", "B"));
+        const l3 = randChoice(new Array("¬A", "A", "¬B", "B"));
+        expr = "(" + l1 + " " + op1 + " " + l2 + ") " + op2 + " " + l3;
+
+        if (l1.startsWith("¬")) steps.push({ label: l1, fn: e => 1 - e.A });
+        if (l2.startsWith("¬")) steps.push({ label: l2, fn: e => 1 - e.B });
+        steps.push({
+          label: l1 + " " + op1 + " " + l2,
+          fn: e => evalOp(l1.startsWith("¬") ? 1 - e.A : e.A, l2.startsWith("¬") ? 1 - e.B : e.B, op1)
+        });
+        if (l3.startsWith("¬") && !steps.some(s => s.label === l3)) {
+          steps.push({ label: l3, fn: e => 1 - e[l3[1]] });
+        }
+        steps.push({
+          label: "F",
+          fn: e => {
+            const left = evalOp(l1.startsWith("¬") ? 1 - e.A : e.A, l2.startsWith("¬") ? 1 - e.B : e.B, op1);
+            const right = l3.startsWith("¬") ? 1 - e[l3[1]] : e[l3];
+            return evalOp(left, right, op2);
+          }
+        });
+      } else {
+        const l3 = randChoice(new Array("¬A", "¬B", "A", "B"));
+        expr = "¬(A " + op1 + " B) " + op2 + " " + l3;
+        steps.push({ label: "A " + op1 + " B", fn: e => evalOp(e.A, e.B, op1) });
+        steps.push({ label: "¬(A " + op1 + " B)", fn: e => 1 - evalOp(e.A, e.B, op1) });
+        if (l3.startsWith("¬")) steps.push({ label: l3, fn: e => 1 - e[l3[1]] });
+        steps.push({
+          label: "F",
+          fn: e => evalOp(1 - evalOp(e.A, e.B, op1), l3.startsWith("¬") ? 1 - e[l3[1]] : e[l3], op2)
+        });
+      }
+
+      if (vars.some(v => ops.some(o => expr.includes(v + " " + o + " " + v)))) continue;
+
+      const combos = new Array(new Array(0, 0), new Array(0, 1), new Array(1, 0), new Array(1, 1));
+      const rows = combos.map(c => {
+        const env = { A: c[0], B: c[1] };
+        return { inputs: c, expected: steps.map(s => s.fn(env)) };
+      });
+      const finalCol = rows.map(r => r.expected[r.expected.length - 1]);
+      if (new Set(finalCol).size <= 1) continue;
+
+      return { vars, expr, steps, rows, outputKey: finalCol.join("") };
+    }
+  }
+
+  function buildTask3Vars() {
+    const vars = new Array("A", "B", "C");
+    const ops = new Array("∧", "∨");
+    while (true) {
+      const shVars = shuffle(vars);
+      const v1 = shVars[0], v2 = shVars[1], v3 = shVars[2];
+      const neg1 = Math.random() < 0.5, neg2 = Math.random() < 0.4, neg3 = Math.random() < 0.5;
+      const shOps = shuffle(ops);
+      const op1 = shOps[0], op2 = shOps[1];
+      const pattern = Math.random() < 0.5 ? 1 : 2;
+      let expr = "";
+      const steps = new Array();
+
+      if (pattern === 1) {
+        const l1 = neg1 ? "¬" + v1 : v1;
+        const l2 = neg2 ? "¬" + v2 : v2;
+        const l3 = neg3 ? "¬" + v3 : v3;
+        expr = "(" + l1 + " " + op1 + " " + l2 + ") " + op2 + " " + l3;
+
+        if (neg1) steps.push({ label: l1, fn: e => 1 - e[v1] });
+        if (neg2) steps.push({ label: l2, fn: e => 1 - e[v2] });
+        steps.push({
+          label: l1 + " " + op1 + " " + l2,
+          fn: e => evalOp(neg1 ? 1 - e[v1] : e[v1], neg2 ? 1 - e[v2] : e[v2], op1)
+        });
+        if (neg3) steps.push({ label: l3, fn: e => 1 - e[v3] });
+        steps.push({
+          label: "F",
+          fn: e => {
+            const left = evalOp(neg1 ? 1 - e[v1] : e[v1], neg2 ? 1 - e[v2] : e[v2], op1);
+            const right = neg3 ? 1 - e[v3] : e[v3];
+            return evalOp(left, right, op2);
+          }
+        });
+      } else {
+        const l3 = neg3 ? "¬" + v3 : v3;
+        expr = "¬(" + v1 + " " + op1 + " " + v2 + ") " + op2 + " " + l3;
+        steps.push({ label: v1 + " " + op1 + " " + v2, fn: e => evalOp(e[v1], e[v2], op1) });
+        steps.push({ label: "¬(" + v1 + " " + op1 + " " + v2 + ")", fn: e => 1 - evalOp(e[v1], e[v2], op1) });
+        if (neg3) steps.push({ label: l3, fn: e => 1 - e[v3] });
+        steps.push({
+          label: "F",
+          fn: e => evalOp(1 - evalOp(e[v1], e[v2], op1), neg3 ? 1 - e[v3] : e[v3], op2)
+        });
+      }
+
+      const combos = new Array();
+      for (let a = 0; a <= 1; a++)
+        for (let b = 0; b <= 1; b++)
+          for (let c = 0; c <= 1; c++)
+            combos.push(new Array(a, b, c));
+
+      const rows = combos.map(c => {
+        const env = { A: c[0], B: c[1], C: c[2] };
+        return { inputs: c, expected: steps.map(s => s.fn(env)) };
+      });
+      const finalCol = rows.map(r => r.expected[r.expected.length - 1]);
+      if (new Set(finalCol).size <= 1) continue;
+
+      return { vars, expr, steps, rows, outputKey: finalCol.join("") };
+    }
+  }
+  function generateCode12(text) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    const num = (Math.abs(h1) % 900000) * 1000000 + (Math.abs(h2) % 1000000) + 100000000000;
+    return String(num).slice(0, 12);
+  }
+
+  function startTrainer() {
+    const count = Number(document.querySelector('input[name="tcount"]:checked').value);
+    const varsConfig = new Array();
+    for (let i = 0; i < count; i++) {
+      varsConfig.push(Number(document.querySelector('input[name="vtask_' + i + '"]:checked').value));
+    }
+
+    currentTasks = new Array();
+    const usedExprs = new Set();
+    const usedOutputs = { 2: new Set(), 3: new Set() };
+
+    varsConfig.forEach((vCount, idx) => {
+      while (true) {
+        const t = vCount === 2 ? buildTask2Vars() : buildTask3Vars();
+        if (!usedExprs.has(t.expr) && !usedOutputs[vCount].has(t.outputKey)) {
+          usedExprs.add(t.expr);
+          usedOutputs[vCount].add(t.outputKey);
+          t.num = idx + 1;
+          currentTasks.push(t);
+          break;
+        }
+      }
+    });
+
+    const code = generateCode12(currentTasks.map(t => t.expr).join("|"));
+    document.getElementById("variant-code").textContent = code.slice(0, 4) + " " + code.slice(4, 8) + " " + code.slice(8);
+
+    const sName = document.getElementById("student-name").value.trim();
+    const sClass = document.getElementById("student-class").value.trim();
+    const badge = document.getElementById("student-badge");
+    badge.textContent = (sName || sClass) ? ("Ученик: " + (sName || "—") + (sClass ? " (" + sClass + ")" : "")) : "";
+
+    renderTasks();
+
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("work-screen").classList.remove("hidden");
+    document.getElementById("summary-box").classList.add("hidden");
+
+    totalErrorsMade = 0;
+    secondsElapsed = 0;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      const m = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+      const s = String(secondsElapsed % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = m + ":" + s;
+    }, 1000);
+  }
+
+  function renderTasks() {
+    const container = document.getElementById("tasks-container");
+    container.innerHTML = "";
+
+    currentTasks.forEach((task, tIdx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h2");
+      title.textContent = "Задание " + task.num + ".   F = " + task.expr;
+      card.appendChild(title);
+
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      const table = document.createElement("table");
+
+      const thead = document.createElement("thead");
+      const trHead = document.createElement("tr");
+      task.vars.forEach(v => {
+        const th = document.createElement("th");
+        th.textContent = v;
+        trHead.appendChild(th);
+      });
+      task.steps.forEach(s => {
+        const th = document.createElement("th");
+        th.className = "step-col";
+        th.textContent = s.label;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      task.rows.forEach((row, rIdx) => {
+        const tr = document.createElement("tr");
+        row.inputs.forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = String(val);
+          tr.appendChild(td);
+        });
+        row.expected.forEach((_, cIdx) => {
+          const td = document.createElement("td");
+          td.className = "cell-btn";
+          td.dataset.t = String(tIdx);
+          td.dataset.r = String(rIdx);
+          td.dataset.c = String(cIdx);
+          td.addEventListener("click", () => {
+            td.classList.remove("correct", "wrong");
+            const cur = td.textContent;
+            td.textContent = cur === "" ? "0" : (cur === "0" ? "1" : "");
+          });
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      card.appendChild(wrap);
+      container.appendChild(card);
+    });
+  }
+
+  function calculateGrade(totalCells, errors) {
+    if (errors === 0) return { mark: 5, label: "Отлично" };
+    const errorRate = errors / totalCells;
+    if (errorRate <= 0.15) return { mark: 4, label: "Хорошо" };
+    if (errorRate <= 0.35) return { mark: 3, label: "Удовлетворительно" };
+    return { mark: 2, label: "Неудовлетворительно" };
+  }
+
+  function checkAll() {
+    const cells = document.querySelectorAll("td.cell-btn");
+    let emptyCount = 0;
+    let wrongCount = 0;
+
+    cells.forEach(td => {
+      const t = Number(td.dataset.t);
+      const r = Number(td.dataset.r);
+      const c = Number(td.dataset.c);
+      const expected = String(currentTasks[t].rows[r].expected[c]);
+      const val = td.textContent;
+
+      td.classList.remove("correct", "wrong");
+      if (val === "") {
+        emptyCount++;
+      } else if (val === expected) {
+        td.classList.add("correct");
+      } else {
+        td.classList.add("wrong");
+        wrongCount++;
+      }
+    });
+
+    totalErrorsMade += wrongCount;
+    const summary = document.getElementById("summary-box");
+    summary.classList.remove("hidden");
+    summary.innerHTML = "";
+
+    if (emptyCount === 0 && wrongCount === 0) {
+      clearInterval(timerInterval);
+      const timeStr = document.getElementById("timer-display").textContent;
+      const codeStr = document.getElementById("variant-code").textContent;
+      const sName = document.getElementById("student-name").value.trim();
+      const sClass = document.getElementById("student-class").value.trim();
+      const grade = calculateGrade(cells.length, totalErrorsMade);
+
+      const headerDiv = document.createElement("div");
+      headerDiv.style.fontSize = "1.1rem";
+      headerDiv.style.marginBottom = "8px";
+      const titleBold = document.createElement("strong");
+      titleBold.textContent = "Работа завершена! Оценка: ";
+      headerDiv.appendChild(titleBold);
+
+      const pill = document.createElement("span");
+      pill.className = "grade-pill grade-" + grade.mark;
+      pill.textContent = grade.mark + " (" + grade.label + ")";
+      headerDiv.appendChild(pill);
+      summary.appendChild(headerDiv);
+
+      const info = document.createElement("div");
+      const lines = new Array();
+      if (sName || sClass) {
+        lines.push("Ученик: " + (sName || "Не указан") + (sClass ? " (" + sClass + ")" : ""));
+      }
+      lines.push("Код варианта: " + codeStr);
+      lines.push("Затраченное время: " + timeStr);
+      lines.push("Всего ошибок за время решения: " + totalErrorsMade + " (из " + cells.length + " ячеек)");
+      info.innerText = lines.join("\n");
+      summary.appendChild(info);
+    } else {
+      const info = document.createElement("div");
+      info.innerText =
+        "Проверка завершена:\n" +
+        "• Ошибочных клеток (подсвечены красным): " + wrongCount + "\n" +
+        "• Незаполненных клеток: " + emptyCount + "\n" +
+        "Исправьте ошибки и нажмите «Проверить ответы» снова.";
+      summary.appendChild(info);
+    }
+  }
+
+  function resetToSetup() {
+    clearInterval(timerInterval);
+    document.getElementById("work-screen").classList.add("hidden");
+    document.getElementById("setup-screen").classList.remove("hidden");
+  }
+
+  document.getElementById("btn-start").addEventListener("click", startTrainer);
+  document.getElementById("btn-check").addEventListener("click", checkAll);
+  document.getElementById("btn-reset").addEventListener("click", resetToSetup);
+})();
+</script>
+</body>
+</html>
+
