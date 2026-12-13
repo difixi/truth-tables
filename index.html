@@ -230,6 +230,13 @@
         <input type="text" id="student-class" placeholder="Например: 8А" required>
       </div>
     </div>
+    <div style="margin-bottom: 16px;">
+      <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; font-size: 0.95rem; user-select: none;">
+        <input type="checkbox" id="send-to-teacher" checked style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
+        <span>Отправлять результат учителю (зачётный режим)</span>
+      </label>
+    </div>
+
 
 
     <div class="row">
@@ -272,6 +279,15 @@
   let secondsElapsed = 0;
   let totalErrorsMade = 0;
   let resultSent = false;
+  let tabSwitches = 0;
+
+document.addEventListener("visibilitychange", () => {
+  const workScreen = document.getElementById("work-screen");
+  if (document.hidden && !workScreen.classList.contains("hidden") && !resultSent) {
+    tabSwitches++;
+  }
+});
+
 
 async function sendResultToEmail(data, statusEl) {
   if (resultSent) return;
@@ -287,7 +303,9 @@ async function sendResultToEmail(data, statusEl) {
     "Оценка": `${data.grade} (${data.gradeLabel})`,
     "Ошибок за время решения": `${data.errors} из ${data.totalCells} ячеек`,
     "Затраченное время": data.timeStr,
-    "Задания": data.expressions
+    "Задания": data.expressions,
+    "Переключений вкладок": data.tabSwitches === 0 ? "0 (не покидал страницу)" : `${data.tabSwitches} раз(а)`
+
   };
 
   try {
@@ -508,16 +526,18 @@ async function sendResultToEmail(data, statusEl) {
 
   function startTrainer() {
 
-    const nameInput = document.getElementById("student-name");
+  const sendEnabled = document.getElementById("send-to-teacher").checked;
+  const nameInput = document.getElementById("student-name");
   const classInput = document.getElementById("student-class");
 
-  if (!nameInput.value.trim()) {
+  if (sendEnabled && !nameInput.value.trim()) {
+
     alert("Пожалуйста, укажите вашу фамилию и имя перед началом решения.");
     nameInput.focus();
     return;
   }
 
-  if (!classInput.value.trim()) {
+  if (sendEnabled && !classInput.value.trim()) {
     alert("Пожалуйста, укажите ваш класс перед началом решения.");
     classInput.focus();
     return;
@@ -564,6 +584,7 @@ async function sendResultToEmail(data, statusEl) {
     totalErrorsMade = 0;
     secondsElapsed = 0;
     resultSent = false;
+    tabSwitches = 0;
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
       secondsElapsed++;
@@ -702,13 +723,15 @@ async function sendResultToEmail(data, statusEl) {
       lines.push("Всего ошибок за время решения: " + totalErrorsMade + " (из " + cells.length + " ячеек)");
       info.innerText = lines.join("\n");
       summary.appendChild(info);
-
+        
+    if (document.getElementById("send-to-teacher").checked) {
       const mailStatus = document.createElement("div");
       mailStatus.style.marginTop = "10px";
       mailStatus.style.fontSize = "0.9rem";
       mailStatus.style.color = "var(--muted)";
       mailStatus.textContent = "Отправка результата учителю...";
       summary.appendChild(mailStatus);
+      
 
       sendResultToEmail({
         studentName: sName || "Не указан",
@@ -719,8 +742,17 @@ async function sendResultToEmail(data, statusEl) {
         errors: totalErrorsMade,
         totalCells: cells.length,
         timeStr: timeStr,
-        expressions: currentTasks.map(t => `№${t.num}: ${t.expr}`).join("; ")
+        expressions: currentTasks.map(t => `№${t.num}: ${t.expr}`).join("; "),
+        tabSwitches: tabSwitches
       }, mailStatus);
+} else {
+        const mailStatus = document.createElement("div");
+        mailStatus.style.marginTop = "10px";
+        mailStatus.style.fontSize = "0.9rem";
+        mailStatus.style.color = "var(--muted)";
+        mailStatus.textContent = "Режим тренировки: результат учителю не отправлялся.";
+        summary.appendChild(mailStatus);
+      }
 
       
     } else {
