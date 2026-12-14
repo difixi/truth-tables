@@ -256,6 +256,7 @@
 
   <!-- ЭКРАН 2: ТРЕНАЖЁР -->
   <div id="work-screen" class="hidden">
+        <div id="tab-warning" class="hidden" style="background: var(--err-bg); border: 1.5px solid var(--err-border); color: var(--err-text); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; font-weight: 600; font-size: 0.95rem;"></div>
     <div class="card status-bar">
       <div>Вариант: <span class="badge-code" id="variant-code"></span></div>
       <div id="student-badge"></div>
@@ -283,10 +284,15 @@
 
 document.addEventListener("visibilitychange", () => {
   const workScreen = document.getElementById("work-screen");
-  if (document.hidden && !workScreen.classList.contains("hidden") && !resultSent) {
+  const isSendMode = document.getElementById("send-to-teacher").checked;
+  if (document.hidden && !workScreen.classList.contains("hidden") && !resultSent && isSendMode) {
     tabSwitches++;
+    const warnBox = document.getElementById("tab-warning");
+    warnBox.textContent = `⚠ Внимание! Зафиксирован выход со страницы тренажёра (${tabSwitches} раз). Эта информация будет передана учителю.`;
+    warnBox.classList.remove("hidden");
   }
 });
+
 
 
 async function sendResultToEmail(data, statusEl) {
@@ -585,6 +591,7 @@ async function sendResultToEmail(data, statusEl) {
     secondsElapsed = 0;
     resultSent = false;
     tabSwitches = 0;
+    document.getElementById("tab-warning").classList.add("hidden");
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
       secondsElapsed++;
